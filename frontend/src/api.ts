@@ -11,7 +11,18 @@ import type {
   UserProfile,
 } from './types';
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+const DEFAULT_API_BASE_URL = 'https://twiggy-genie-5t1u.onrender.com';
+
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? DEFAULT_API_BASE_URL
+)
+  .trim()
+  .replace(/\/+$/, '');
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = path.startsWith('http://') || path.startsWith('https://')
+    ? path
+    : `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
     ...init,
